@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<meta charset="UTF-8">
+<style>
+  html { cursor: crosshair; }
+  body { background: #1a1a1a; text-align: center; padding-top: 20px; }
+  div { background: white; border-radius: 50%; margin: -10px auto; }
+  .head { width: 100px; height: 100px; position: relative; }
+  .eye { position: absolute; top: 30px; width: 12px; height: 12px; background: black; border-radius: 50%; }
+  .left { left: 30px; }
+  .right { left: 58px; }
+  .nose { position: absolute; top: 50px; left: 48px;
+    border-top: 7px solid transparent; border-bottom: 7px solid transparent;
+    border-left: 32px solid orange; }
+  .scarf { width: 100px; height: 18px; background: tomato; border-radius: 9px; position: relative; }
+  .body { width: 160px; height: 160px; font-size: 22px; line-height: 28px; }
+  h1 { color: white; margin-top: 30px; }
+  body::before { content: "❄ \00a0\00a0 ❅ \00a0\00a0 ❆ \00a0\00a0 ❄ \00a0\00a0 ❅ \00a0\00a0 ❆";
+    position: fixed; top: -30px; left: 0; right: 0; color: white; font-size: 30px;
+    word-spacing: 60px; animation: snow 5s linear infinite; }
+  @keyframes snow { to { top: 100%; } }
+  .body { position: relative; }
+.arm { position: absolute; top: 50px; width: 70px; height: 7px; background: #8b5a2b; border-radius: 4px; }
+.arm-left { left: -55px; transform: rotate(25deg); }
+.arm-right { right: -55px; transform: rotate(-25deg); }
+</style>
+
+<div class="head">
+  <span class="eye left"></span>
+  <span class="eye right"></span>
+  <span class="nose"></span>
+</div>
+<div class="scarf"></div>
+<div class="body"><span class="arm arm-left"></span><span class="arm arm-right"></span><br><br>⚫️<br>⚫️</div>
+<p style="font-size: 40px;">🎄 🎁 ⭐</p>
+<h1>Merry Christmas! ❄️</h1>
+<script>
+  document.addEventListener("mousemove", function (e) {
+    document.querySelectorAll(".eye").forEach(function (eye) {
+      const head = eye.parentElement.getBoundingClientRect();
+      const angle = Math.atan2(e.clientY - (head.top + 36), e.clientX - (head.left + head.width / 2));
+      eye.style.transform = `translate(${Math.cos(angle) * 6}px, ${Math.sin(angle) * 6}px)`;
+    });
+  });
+</script>
+<style> body::before { display: none; } </style>
+<canvas id="snow" style="position:fixed; left:0; top:0; pointer-events:none;"></canvas>
+<script>
+  const c = document.getElementById("snow");
+  const ctx = c.getContext("2d");
+  c.width = innerWidth;
+  c.height = innerHeight;
+
+  const flakes = Array.from({ length: 200 }, () => ({
+    x: Math.random() * c.width,
+    y: Math.random() * c.height - c.height,
+    r: Math.random() * 3 + 1
+  }));
+  const pile = Array(Math.ceil(c.width / 8)).fill(0);
+
+  function draw() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.fillStyle = "white";
+
+    flakes.forEach(f => {
+      f.y += f.r * 0.6;
+      const i = Math.floor(f.x / 8);
+      if (f.y >= c.height - pile[i]) {
+        if (pile[i] < 70) pile[i] += 2;
+        f.y = -10;
+        f.x = Math.random() * c.width;
+      }
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    pile.forEach((h, i) => {
+      ctx.beginPath();
+      ctx.arc(i * 8 + 4, c.height + 6 - h / 2, 6, Math.PI, 0);
+      ctx.fill();
+      ctx.fillRect(i * 8 - 2, c.height + 6 - h / 2, 12, h / 2);
+    });
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+</script>
